@@ -15,63 +15,7 @@
 - **Профиль:** имя и почта из Firebase, дата регистрации, статистика, свои рецепты, смена пароля, выход.
 - **Фото:** у каждого рецепта своё фото. Экраны входа и регистрации стоят на фоне фото кухни, у профиля есть фото-шапка.
 
-## Как запустить
 
-Понадобятся Flutter SDK, Android Studio (или VS Code) с эмулятором, Node.js (для Firebase CLI) и аккаунт Google.
-
-### 1. Создать проект и добавить пакеты
-
-```bash
-flutter create recipe_book
-cd recipe_book
-flutter pub add firebase_core firebase_auth
-```
-
-> Проект нужно назвать именно `recipe_book`: это имя используют тесты.
-
-### 2. Скопировать код и фото
-
-В `pubspec.yaml`, в разделе `flutter:`, под строкой `uses-material-design: true` добавьте (отступы важны: 2 и 4 пробела):
-
-```yaml
-  assets:
-    - assets/images/
-```
-
-1. Замените папку `lib` в проекте папкой `lib` из архива и скопируйте папку `assets`.
-2. Скопируйте `test/logic_test.dart` в папку `test`.
-3. **Удалите** `test/widget_test.dart`: он ссылается на стандартный `MyApp`, которого больше нет.
-
-### 3. Настроить Firebase
-
-1. Откройте https://console.firebase.google.com и нажмите **«Создать проект»**.
-2. Откройте **Authentication → Начать → Sign-in method** и включите **«Электронная почта/пароль»**.
-3. В терминале, в папке проекта, выполните:
-
-```bash
-npm install -g firebase-tools
-firebase login
-dart pub global activate flutterfire_cli
-flutterfire configure
-```
-
-`flutterfire configure` попросит выбрать ваш проект и платформы (Android, iOS). Он создаст настоящий `lib/firebase_options.dart` вместо заглушки из архива. На вопрос о перезаписи файла ответьте «yes».
-
-### 4. Запуск
-
-```bash
-flutter run
-```
-
-### Частые проблемы
-
-| Ошибка | Решение |
-|---|---|
-| `flutterfire: command not found` | Добавьте в PATH папку `~/.pub-cache/bin` (на Windows это `%LOCALAPPDATA%\Pub\Cache\bin`) и перезапустите терминал |
-| `Firebase ещё не настроен` | Не выполнен `flutterfire configure` (шаг 3) |
-| «Вход по email не включён в консоли Firebase» | Не включён способ «Электронная почта/пароль» (шаг 3.2) |
-| Сборка Android ругается на `minSdk` | В `android/app/build.gradle.kts` (или `build.gradle`) поставьте `minSdk = 23` |
-| iOS | Собирается только на Mac с Xcode |
 
 ### Тесты
 
@@ -119,20 +63,3 @@ lib/
     └── profile_tab.dart         // профиль и выход
 ```
 
-## Как проект связан с уроками курса
-
-| Урок курса | Где в проекте |
-|---|---|
-| **Переменные, ветвление, циклы** | `formatMinutes`, `Recipe.difficulty` (if), цикл `for` по шагам и ингредиентам на экране рецепта, `switch`-выражение в `auth_service.dart` |
-| **Функциональное программирование** | `filterRecipes`: цепочка `where` → `sort`; функции сравнения хранятся в `Map`; замыкания в `Validators.confirmPassword` и `intInRange`; список функций-проверок в `passwordStrength`; `map(Ingredient.parse)` |
-| **ООП** | Классы `Recipe`, `Ingredient`, `AuthService`, `RecipeRepository` (наследование от `ChangeNotifier`); фабричный конструктор `Ingredient.parse`; геттеры; синглтоны; enum с полями; свой класс исключения `AuthException` |
-| **Структуры данных** | `List<Recipe>`, `Map<String, Set<String>>` для избранного по пользователям, `Set<int>` для выполненных шагов |
-| **Асинхронное программирование** | `async/await` во всех запросах к Firebase, `Future.delayed` в загрузке данных, `Stream` состояния авторизации в `StreamBuilder` |
-| **Первое приложение на Flutter** | `MaterialApp`, `Scaffold`, `ListView`, `Card`, `NavigationBar`, `Navigator.push`, `Image.asset`, `Stack`, `SliverAppBar` |
-| **Форма регистрации** | `Form` + `GlobalKey<FormState>`, `TextFormField` с валидаторами, показ/скрытие пароля, индикатор надёжности, чекбокс согласия |
-| **Авторизация + Firebase** | `Firebase.initializeApp`, `createUserWithEmailAndPassword`, `signInWithEmailAndPassword`, `updateDisplayName`, `sendPasswordResetEmail`, `signOut`, `authStateChanges` |
-
-## Ограничения и идеи для развития
-
-- Рецепты, добавленные пользователем, и избранное хранятся **в памяти** и пропадают после перезапуска. Базы данных в курсе не было. Следующий шаг: подключить **Cloud Firestore** и хранить их в облаке.
-- Можно дать пользователю загружать свои фото (Firebase Storage), добавить тёмную тему и вход через Google.
